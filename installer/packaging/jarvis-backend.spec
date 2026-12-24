@@ -30,6 +30,7 @@ hiddenimports = [
 PACKAGES_WITH_DATA = [
     "mediapipe", "faster_whisper", "ctranslate2", "onnxruntime", "tokenizers", "av",
     "huggingface_hub", "piper_tts", "openwakeword", "sounddevice", "cv2", "numpy",
+    "scipy", "matplotlib", "sklearn",
     "pycaw", "comtypes", "winotify", "certifi", "httpx", "httpcore",
 ]
 for pkg in PACKAGES_WITH_DATA:
@@ -38,8 +39,19 @@ for pkg in PACKAGES_WITH_DATA:
         datas += d
         binaries += b
         hiddenimports += h
+        print(f"[spec] collect_all({pkg}): {len(d)} data, {len(b)} binaries, {len(h)} hidden imports")
     except Exception as exc:  # package not installed on this platform (for example win-only deps on CI cache)
         print(f"[spec] collect_all({pkg}) skipped: {exc}")
+
+# openwakeword imports scipy at runtime (scipy.io.wavfile, scipy.signal). scipy's
+# compiled extension modules must be copied as binaries, not only its Python files.
+# mediapipe imports matplotlib at import time. Both are collected above.
+hiddenimports += [
+    "scipy", "scipy.io.wavfile", "scipy.signal", "scipy.special",
+    "matplotlib", "matplotlib.pyplot", "matplotlib.backends",
+]
+# Tk stays excluded; matplotlib uses its non-interactive Agg backend in the frozen app.
+
 
 # The backend source is pure Python; pass it as data as well so runtime helpers
 # (such as resource lookups next to the package) keep working.
@@ -54,7 +66,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["tkinter", "matplotlib", "torch", "torchaudio", "torchvision", "tensorflow", "PyQt5", "PySide6", "IPython", "pytest"],
+    excludes=["tkinter", "torch", "torchaudio", "torchvision", "tensorflow", "PyQt5", "PySide6", "IPython", "pytest"],
     noarchive=False,
 )
 pyz = PYZ(a.pure)
