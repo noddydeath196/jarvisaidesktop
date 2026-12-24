@@ -1,0 +1,94 @@
+J.A.R.V.I.S. AI Desktop Assistant - Third-Party Notices
+=======================================================
+Version 2.0.0 - Publisher: ClickLytics
+Project source code license: MIT (see LICENSE)
+
+This application bundles or uses the following third-party components.
+Each component is the property of its respective authors and is used under
+the license listed below. Full license texts ship with the source packages
+or are available from the project URLs.
+
+-----------------------------------------------------------------------
+FRONTEND / ELECTRON (JavaScript, bundled into the application)
+-----------------------------------------------------------------------
+Electron 33.2.1                         MIT      https://github.com/electron/electron
+React 18.3.1 / React DOM 18.3.1         MIT      https://github.com/facebook/react
+TypeScript 5.6.3 (build only)           Apache-2.0 https://github.com/microsoft/TypeScript
+Vite 5.4.11 (build only)                MIT      https://github.com/vitejs/vite
+Tailwind CSS 3.4.15 (build only)        MIT      https://github.com/tailwindlabs/tailwindcss
+Three.js 0.170.0                        MIT      https://github.com/mrdoob/three.js
+@react-three/fiber 8.17.10              MIT      https://github.com/pmndrs/react-three-fiber
+Framer Motion 11.11.17                  MIT      https://github.com/framer/motion
+Lucide React 0.460.0 (icons)            ISC      https://github.com/lucide-icons/lucide
+Zustand 5.0.2                           MIT      https://github.com/pmndrs/zustand
+@fontsource/inter 5.1.0                 OFL-1.1  https://github.com/rsms/inter
+@fontsource/orbitron 5.1.0              OFL-1.1  https://github.com/theleagueof/orbitron
+@fontsource/jetbrains-mono 5.1.0        OFL-1.1  https://github.com/JetBrains/JetBrainsMono
+Orbitron variable font (resources/fonts) OFL-1.1 https://fonts.google.com/specimen/Orbitron
+electron-builder 25.1.8 (build only)    MIT      https://github.com/electron-userland/electron-builder
+NSIS (installer engine, build only)     zlib/libpng https://nsis.sourceforge.io/
+
+-----------------------------------------------------------------------
+BACKEND (Python, bundled into resources/backend by PyInstaller)
+-----------------------------------------------------------------------
+Python 3.12 runtime                     PSF-2.0  https://www.python.org/
+FastAPI 0.115.6                         MIT      https://github.com/fastapi/fastapi
+Starlette (FastAPI dependency)          BSD-3-Clause https://github.com/encode/starlette
+Uvicorn 0.34.0                          BSD-3-Clause https://github.com/encode/uvicorn
+HTTPX 0.28.1                            BSD-3-Clause https://github.com/encode/httpx
+Pydantic 2.10.4 / pydantic-core         MIT      https://github.com/pydantic/pydantic
+psutil 6.1.0                            BSD-3-Clause https://github.com/giampaolo/psutil
+cryptography 43.0.3                     Apache-2.0 OR BSD-3-Clause https://github.com/pyca/cryptography
+Pillow 11.0.0                           MIT-CMU  https://github.com/python-pillow/Pillow
+NumPy 1.26.4                            BSD-3-Clause https://github.com/numpy/numpy
+SoundDevice 0.5.1                       MIT      https://github.com/spatialaudio/python-sounddevice
+PortAudio (bundled with SoundDevice)    MIT      https://www.portaudio.com/
+Faster-Whisper 1.2.1                    MIT      https://github.com/SYSTRAN/faster-whisper
+CTranslate2 4.x (dependency)            MIT      https://github.com/OpenNMT/CTranslate2
+PyAV / FFmpeg (dependency of Faster-Whisper) BSD-3-Clause / LGPL-2.1 https://github.com/PyAV-Org/PyAV
+tokenizers 0.20.x (dependency)          Apache-2.0 https://github.com/huggingface/tokenizers
+huggingface_hub (dependency)            Apache-2.0 https://github.com/huggingface/huggingface_hub
+Piper TTS 1.9.2                         MIT      https://github.com/OHF-Voice/piper1-gpl
+ONNX Runtime (dependency of Piper)      MIT      https://github.com/microsoft/onnxruntime
+OpenWakeWord 0.6.0                      Apache-2.0 https://github.com/dscripka/openWakeWord
+OpenCV (opencv-python) 4.10.0.84        Apache-2.0 https://github.com/opencv/opencv
+MediaPipe 0.10.21                       Apache-2.0 https://github.com/google-ai-edge/mediapipe
+pycaw 20240210                          MIT      https://github.com/AndreMiras/pycaw
+comtypes (dependency of pycaw)          MIT      https://github.com/comtypes/comtypes
+winotify 1.1.0                          MIT      https://github.com/versa-syahptr/winotify
+PyInstaller 6.11.1 (build only)         GPL-2.0-with-bootloader-exception https://github.com/pyinstaller/pyinstaller
+
+-----------------------------------------------------------------------
+MODELS AND DATA (downloaded on demand, not included in the installer)
+-----------------------------------------------------------------------
+Ollama                                  MIT      https://github.com/ollama/ollama
+Qwen3.5:4b model weights (via Ollama)   See model card on Ollama / Hugging Face (Qwen license)
+Piper voice models (rhasspy/piper-voices)  MIT / CC-BY-4.0 depending on voice; see
+                                        https://huggingface.co/rhasspy/piper-voices
+Faster-Whisper models (Systran)         MIT      https://huggingface.co/Systran
+OpenWakeWord pretrained models          Apache-2.0 https://github.com/dscripka/openWakeWord
+MediaPipe Hand Landmarker model         Apache-2.0 https://developers.google.com/mediapipe
+Natural Earth 1:110m land data          Public domain https://www.naturalearthdata.com/
+
+-----------------------------------------------------------------------
+SERVICES (network features)
+-----------------------------------------------------------------------
+Open-Meteo weather API                  CC-BY-4.0 (data), free API https://open-meteo.com/
+
+-----------------------------------------------------------------------
+LEGAL NOTES
+-----------------------------------------------------------------------
+1. MIT, BSD, ISC, Apache-2.0 and OFL notices require preservation of the
+   copyright and license text. The full license texts are available in the
+   installed node_modules / Python package metadata and at the URLs above.
+2. The Orbitron, Inter and JetBrains Mono fonts are used under the SIL Open
+   Font License 1.1. Their license files are distributed in the frontend
+   build (fontsource packages include LICENSE files).
+3. FFmpeg / PyAV are used by Faster-Whisper for audio decoding. If you
+   redistribute binaries, review the FFmpeg LGPL compliance terms
+   (dynamic linking, notice text) for your distribution.
+4. Model weights downloaded by JARVIS are governed by their own licenses.
+   The first-run wizard downloads them from the official upstream providers
+   on the user's own computer.
+5. Nothing in this file is legal advice. Review all licenses before public
+   or commercial distribution.
