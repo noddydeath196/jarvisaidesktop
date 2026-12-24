@@ -1,0 +1,76 @@
+appId: com.clicklytics.jarvis
+productName: JARVIS AI Desktop Assistant
+artifactName: JARVIS-Setup.${ext}
+copyright: Copyright © 2026 ClickLytics
+
+directories:
+  output: release
+  buildResources: resources
+
+files:
+  - electron/**/*
+  - frontend/dist/**/*
+  - package.json
+  - "!**/*.map"
+
+extraResources:
+  - from: backend/dist/jarvis-backend
+    to: backend
+    filter:
+      - "**/*"
+  - from: resources/icons
+    to: icons
+  - from: resources/fonts
+    to: fonts
+  - from: installer/assets
+    to: assets
+  - from: documentation
+    to: documentation
+    filter:
+      - "JARVIS-User-Guide.pdf"
+      - "JARVIS-Developer-Guide.md"
+      - "THIRD-PARTY-NOTICES.txt"
+
+asar: true
+compression: maximum
+npmRebuild: false
+nodeGypRebuild: false
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: resources/icons/icon.ico
+  executableName: JARVIS
+  requestedExecutionLevel: asInvoker
+  legalTrademarks: ClickLytics
+  verifyUpdateCodeSignature: false
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: JARVIS
+  menuCategory: ClickLytics
+  uninstallDisplayName: JARVIS AI Desktop Assistant
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+  include: installer/nsis/installer.nsh
+  license: installer/assets/LICENSE.txt
+  installerIcon: resources/icons/icon.ico
+  uninstallerIcon: resources/icons/icon.ico
+  installerHeaderIcon: resources/icons/icon.ico
+  installerSidebar: resources/icons/installerSidebar.bmp
+  installerHeader: resources/icons/installerHeader.bmp
+  artifactName: JARVIS-Setup.exe
+  uninstallerSidebar: resources/icons/installerSidebar.bmp
+  multiLanguageInstaller: false
+  installerLanguages:
+    - en_US
+  displayLanguageSelector: false
+
+publish: null

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+release/
+build/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+backend/build/
+backend/dist/
+*.spec.bak
+.DS_Store
+Thumbs.db
+*.log
+artifacts/

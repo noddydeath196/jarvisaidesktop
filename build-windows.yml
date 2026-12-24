@@ -1,0 +1,121 @@
+name: Build Windows Installer
+
+on:
+  push:
+    tags:
+      - "v*"
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Python 3.12 (x64)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+
+      - name: Install Node dependencies
+        shell: cmd
+        run: |
+          call npm install --no-audit --no-fund
+          if errorlevel 1 exit /b 1
+          call npm --prefix frontend install --no-audit --no-fund
+          if errorlevel 1 exit /b 1
+
+      - name: Build production frontend
+        shell: cmd
+        run: |
+          call npm --prefix frontend run build
+          if errorlevel 1 exit /b 1
+
+      - name: Install backend dependencies (pinned)
+        shell: cmd
+        run: |
+          python -m pip install --upgrade pip wheel
+          if errorlevel 1 exit /b 1
+          python -m pip install -r backend\requirements.txt pyinstaller==6.11.1
+          if errorlevel 1 exit /b 1
+
+      - name: Run backend unit and integration tests
+        shell: cmd
+        working-directory: backend
+        run: |
+          python -m pip install pytest==8.3.4
+          if errorlevel 1 exit /b 1
+          python -m pytest tests -q
+          if errorlevel 1 exit /b 1
+
+      - name: Build standalone backend with PyInstaller
+        shell: cmd
+        run: |
+          python installer\scripts\build_backend.py --skip-install
+          if errorlevel 1 exit /b 1
+
+      - name: Build Windows installer
+        shell: cmd
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          call npm run dist
+          if errorlevel 1 exit /b 1
+
+      - name: Verify installer and generate checksums
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "release\JARVIS-Setup.exe")) { throw "JARVIS-Setup.exe was not built" }
+          $files = Get-ChildItem release -File | Where-Object { $_.Extension -in ".exe", ".blockmap" }
+          $lines = $files | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)"
+          }
+          $lines | Set-Content -Encoding ascii release\SHA256SUMS.txt
+          Get-Content release\SHA256SUMS.txt
+          Copy-Item release\JARVIS-Setup.exe release\JARVIS-Setup.exe -ErrorAction SilentlyContinue
+
+      - name: Upload installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-Windows-Installer
+          path: |
+            release/JARVIS-Setup.exe
+            release/JARVIS-Setup.exe.blockmap
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Upload test report artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-Diagnostics
+          path: |
+            backend/dist/jarvis-backend/**/*.txt
+            release/builder-debug.yml
+          if-no-files-found: ignore
+
+      - name: Attach installer to GitHub release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/JARVIS-Setup.exe
+            release/SHA256SUMS.txt
+          generate_release_notes: true

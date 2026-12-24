@@ -1,0 +1,26 @@
+{
+  "name": "jarvis-ai-desktop",
+  "productName": "JARVIS AI Desktop Assistant",
+  "version": "2.0.0",
+  "description": "J.A.R.V.I.S. - Just A Rather Very Intelligent System. A local, privacy-focused AI desktop assistant by ClickLytics.",
+  "author": {
+    "name": "ClickLytics",
+    "email": "clicklytics@users.noreply.github.com"
+  },
+  "license": "MIT",
+  "private": true,
+  "main": "electron/main/main.cjs",
+  "scripts": {
+    "postinstall": "node scripts/ensure-frontend-deps.cjs",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "python -m jarvis --port 8765",
+    "build:frontend": "npm --prefix frontend run build",
+    "start": "electron .",
+    "dist": "npm run build:frontend && electron-builder --win --x64 --config electron-builder.yml",
+    "dist:dir": "npm run build:frontend && electron-builder --win --x64 --dir --config electron-builder.yml"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  }
+}
