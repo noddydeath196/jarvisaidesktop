@@ -19,9 +19,12 @@ export let isElectron = false;
 export async function initBackend(): Promise<{ baseUrl: string; token: string; isElectron: boolean }> {
   if (typeof window !== 'undefined' && window.jarvis) {
     const info = await window.jarvis.getBackend();
+    isElectron = true;
+    if (!info || !info.baseUrl || !info.token) {
+      throw new Error('The local backend is not ready yet.');
+    }
     baseUrl = info.baseUrl.replace(/\/$/, '');
     token = info.token;
-    isElectron = true;
   }
   return { baseUrl, token, isElectron };
 }
