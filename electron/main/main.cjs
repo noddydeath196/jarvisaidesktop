@@ -39,6 +39,7 @@ let mainWindow = null;
 let tray = null;
 let backend = null;
 let backendInfo = null;
+let backendReady = null;
 let isQuitting = false;
 let allowClose = false;
 let normalBounds = null;
@@ -228,8 +229,13 @@ function registerGlobalShortcuts() {
 }
 
 function setupIpc() {
-  ipcMain.handle('backend:info', (event) => {
+  ipcMain.handle('backend:info', async (event) => {
     if (!isTrustedSender(event)) return null;
+    // The window can load before the backend is ready. Wait for startup so the
+    // renderer does not get an empty address and fail to connect.
+    if (!backendInfo && backendReady) {
+      try { await backendReady; } catch { /* backend failed; reported below */ }
+    }
     if (!backendInfo) return { baseUrl: '', token: '' };
     return { baseUrl: backendInfo.baseUrl, token: backendInfo.token };
   });
@@ -367,13 +373,21 @@ app.whenReady().then(async () => {
   createTray();
   registerGlobalShortcuts();
 
+  // We hold the single-instance lock, so any running jarvis-backend.exe is a
+  // leftover from an earlier session. Stop it to free its port before start.
+  if (process.platform === 'win32') {
+    try {
+      require('node:child_process').spawnSync('taskkill', ['/f', '/im', 'jarvis-backend.exe'], { windowsHide: true, timeout: 5000 });
+    } catch { /* none running */ }
+  }
+
   // Start the backend in parallel with creating the window so launch feels fast.
-  const backendPromise = startBackend().catch((err) => {
+  backendReady = startBackend().catch((err) => {
     console.error('Backend failed to start:', err.message);
     return null;
   });
   createWindow();
-  await backendPromise;
+  await backendReady;
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
