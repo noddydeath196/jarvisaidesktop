@@ -135,6 +135,7 @@ interface JarvisState {
 }
 
 let socket: JarvisSocket | null = null;
+let connectSeq = 0;
 let toastSeq = 1;
 let lastVoiceToast = 0;
 
@@ -234,15 +235,29 @@ export const useJarvis = create<JarvisState>((set, get) => ({
   modelPullSpeed: 0,
 
   connect: () => {
-    initBackend().then(() => {
-      socket = new JarvisSocket(wsUrl(), (msg) => get().handleMessage(msg), (status, attempt) => {
-        set({ connection: status, reconnectAttempt: attempt || 0 });
-        if (status === 'open') {
-          set({ booted: true });
-        }
+    const seq = ++connectSeq;
+    socket?.close();
+    socket = null;
+    initBackend()
+      .then(() => {
+        if (seq !== connectSeq) return;
+        socket = new JarvisSocket(wsUrl(), (msg) => get().handleMessage(msg), (status, attempt) => {
+          if (seq !== connectSeq) return;
+          set({ connection: status, reconnectAttempt: attempt || 0 });
+          if (status === 'open') {
+            set({ booted: true });
+          }
+        });
+        socket.connect();
+      })
+      .catch(() => {
+        if (seq !== connectSeq) return;
+        // Backend not ready yet: show progress and try again shortly.
+        set({ connection: 'reconnecting', reconnectAttempt: (get().reconnectAttempt || 0) + 1 });
+        window.setTimeout(() => {
+          if (seq === connectSeq) get().connect();
+        }, 2000);
       });
-      socket.connect();
-    });
     speechPlayer.setHooks(
       (duration) => {
         socket?.send({ type: 'speech_started', duration });
